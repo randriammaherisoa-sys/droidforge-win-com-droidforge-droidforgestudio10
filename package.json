@@ -1,0 +1,38 @@
+{
+  "name": "droidforge-win-com-droidforge-droidforgestudio10",
+  "version": "1.0.0",
+  "description": "DroidForge Studio 1.0 pour Windows",
+  "main": "main.js",
+  "scripts": {
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.droidforge.droidforgestudio10",
+    "productName": "DroidForge Studio 1.0",
+    "directories": {
+      "output": "release_win"
+    },
+    "files": [
+      "main.js",
+      "www/**/*",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

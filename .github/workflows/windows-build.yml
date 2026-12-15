@@ -1,0 +1,47 @@
+name: Build Windows Installer (.EXE)
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'dist/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build Web Bundle if Node/React Project
+        shell: bash
+        run: |
+          if [ -d "app_src" ] && [ -f "app_src/package.json" ]; then
+            cd app_src && npm install && npm run build
+            cd ..
+            rm -rf www && mkdir -p www
+            if [ -d "app_src/dist" ]; then cp -r app_src/dist/* www/; elif [ -d "app_src/build" ]; then cp -r app_src/build/* www/; fi
+          fi
+      - name: Package Windows Setup.exe
+        shell: bash
+        run: |
+          npm install
+          npx electron-builder --win nsis
+          mkdir -p dist
+          FOUND_EXE=$(find release_win -maxdepth 1 -type f -name "*.exe" | head -n 1)
+          cp "$FOUND_EXE" "dist/droidforge-win-com-droidforge-droidforgestudio10-Setup.exe"
+      - name: Commit Windows .EXE for Direct Download
+        shell: bash
+        run: |
+          git config user.name "DroidForge Bot"
+          git config user.email "bot@droidforge.studio"
+          git add -f "dist/droidforge-win-com-droidforge-droidforgestudio10-Setup.exe"
+          git commit -m "build: publish droidforge-win-com-droidforge-droidforgestudio10-Setup.exe [skip ci]" || true
+          git push || true
+      - name: Upload Windows .EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: droidforge-win-com-droidforge-droidforgestudio10-exe
+          path: dist/droidforge-win-com-droidforge-droidforgestudio10-Setup.exe
